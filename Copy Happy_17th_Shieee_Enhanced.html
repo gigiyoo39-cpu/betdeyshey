@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Happy 17th Shieee 🎂</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            text-align: center;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #ffd6e7, #fff);
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        h1 { font-size: 28px; animation: fadeIn 2s ease-in-out; }
+        .hidden { display: none; }
+
+        .cake {
+            font-size: 90px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .cake:active { transform: scale(1.2); }
+
+        .candle {
+            font-size: 40px;
+            animation: flicker 1s infinite alternate;
+        }
+
+        @keyframes flicker {
+            from { opacity: 1; }
+            to { opacity: 0.5; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .letter {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            animation: fadeIn 2s ease-in-out;
+        }
+
+        .photo-placeholder {
+            margin: 15px 0;
+            padding: 25px;
+            border: 2px dashed #ff99cc;
+            border-radius: 12px;
+            color: #aaa;
+        }
+
+        .floating-hearts {
+            position: fixed;
+            bottom: -20px;
+            font-size: 24px;
+            animation: floatUp 4s linear infinite;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(-100vh); opacity: 0; }
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            background-color: #ff66a3;
+            color: white;
+            border-radius: 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<audio id="bgMusic" autoplay loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<h1>For Shieee 🎂💖</h1>
+
+<div id="step1">
+    <p>Tap the cake 3 times to light the candles ✨</p>
+    <div class="cake" onclick="tapCake()">🎂</div>
+    <div id="candles"></div>
+</div>
+
+<div id="step2" class="hidden">
+    <p>Now blow the candles 🌬️ (Allow microphone)</p>
+    <button onclick="startMic()">Start Blowing 🎂✨</button>
+</div>
+
+<div id="letter" class="hidden letter">
+    <h2>Happy 17th Birthday, Shieee 💕</h2>
+    <p>
+    I hope this year feels softer, brighter, and kinder to you.
+    May your dreams grow stronger and your smiles last longer.
+    </p>
+
+    <div class="photo-placeholder">
+        📸 INSERT YOUR PHOTO #1 HERE
+    </div>
+
+    <div class="photo-placeholder">
+        📸 INSERT YOUR PHOTO #2 HERE
+    </div>
+
+    <div class="photo-placeholder">
+        📸 INSERT YOUR PHOTO #3 HERE
+    </div>
+
+    <p>— From Jeah 💌</p>
+</div>
+
+<script>
+let tapCount = 0;
+
+function tapCake() {
+    tapCount++;
+    document.getElementById("candles").innerHTML += "🕯️";
+    if (tapCount >= 3) {
+        document.getElementById("step2").classList.remove("hidden");
+    }
+}
+
+function startMic() {
+    navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(function(stream) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const microphone = audioContext.createMediaStreamSource(stream);
+            const analyser = audioContext.createAnalyser();
+            microphone.connect(analyser);
+            analyser.fftSize = 256;
+            const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+            function detectBlow() {
+                analyser.getByteFrequencyData(dataArray);
+                let volume = dataArray.reduce((a,b)=>a+b) / dataArray.length;
+
+                if (volume > 60) {
+                    revealLetter();
+                    stream.getTracks().forEach(track => track.stop());
+                } else {
+                    requestAnimationFrame(detectBlow);
+                }
+            }
+
+            detectBlow();
+        })
+        .catch(function(err) {
+            alert("Mic access needed to blow candles 🎂");
+        });
+}
+
+function revealLetter() {
+    document.getElementById("letter").classList.remove("hidden");
+    createHearts();
+}
+
+function createHearts() {
+    for (let i = 0; i < 20; i++) {
+        let heart = document.createElement("div");
+        heart.className = "floating-hearts";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.innerHTML = "💖";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+    }
+}
+</script>
+
+</body>
+</html>
